@@ -131,7 +131,7 @@
         return;
       }
       const card = document.createElement("figure");
-      card.className = "photo-card reveal";
+      card.className = "photo-card reveal tappable";
       const frame = document.createElement("div");
       frame.className = "photo-frame";
       const img = document.createElement("img");
@@ -148,6 +148,7 @@
       const figcaption = document.createElement("figcaption");
       figcaption.textContent = caption || "";
       card.append(frame, figcaption);
+      frame.addEventListener("click", function () { openLightbox(img.src, img.alt); });
       slot.appendChild(card);
     });
   }
@@ -241,11 +242,55 @@
     document.addEventListener("WeixinJSBridgeReady", tryPlayMusic, false);
   }
 
+  /* ---------- 照片灯箱 ---------- */
+  const lightbox = $("#lightbox");
+  const lightboxImg = $("#lightboxImg");
+  const celebration = $("#celebration");
+
+  function openLightbox(src, alt) {
+    if (!lightbox) return;
+    lightboxImg.src = src;
+    lightboxImg.alt = alt || "";
+    lightbox.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeLightbox() {
+    if (!lightbox || lightbox.hidden) return;
+    lightbox.hidden = true;
+    lightboxImg.src = "";
+    if (celebration.hidden) document.body.style.overflow = "";
+  }
+
+  if (lightbox) {
+    lightbox.addEventListener("click", closeLightbox);
+    $("#lightboxClose").addEventListener("click", closeLightbox);
+  }
+
+  /* ---------- 首屏滚动视差 ---------- */
+  const hero = $("#hero");
+  const heroContent = $(".hero-content");
+  const heroMoon = $(".hero-moon");
+  let parallaxRaf = 0;
+
+  function applyParallax() {
+    parallaxRaf = 0;
+    const y = window.scrollY;
+    const h = hero ? hero.offsetHeight || window.innerHeight : window.innerHeight;
+    if (y > h * 1.3) return;
+    const p = Math.min(1, y / (h * 0.9));
+    if (heroContent) {
+      heroContent.style.transform = "translateY(" + (y * 0.24).toFixed(1) + "px)";
+      heroContent.style.opacity = String(Math.max(0, 1 - p).toFixed(3));
+    }
+    if (heroMoon) {
+      heroMoon.style.transform = "translate(-50%, calc(-50% + " + (y * 0.38).toFixed(1) + "px))";
+    }
+  }
   /* ---------- 互动：「再想想」轻轻躲开 + 「我愿意」庆祝 ---------- */
   const yesButton = $("#yesButton");
   const maybeButton = $("#maybeButton");
   const playfulTip = $("#playfulTip");
-  const celebration = $("#celebration");
   let dodgeCount = 0;
   let baseMaybeRect = null;
   // 12 次俏皮躲闪：左右上下交替 + 轻微倾斜，位移会被限制在视口安全范围内
@@ -316,22 +361,53 @@
   $("#celebrationReplay").addEventListener("click", function () {
     if (window.LoveEffects) window.LoveEffects.startCelebration();
   });
+  // 轻触庆祝层的夜空空白处，就地放一朵烟花
+  celebration.addEventListener("click", function (e) {
+    if (e.target === celebration || e.target.id === "celebrateCanvas") {
+      if (window.LoveEffects) window.LoveEffects.fireworkAt(e.clientX, e.clientY);
+    }
+  });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && !celebration.hidden) closeCelebration();
+    if (e.key === "Escape" && lightbox && !lightbox.hidden) closeLightbox();
   });
   $("#replayButton").addEventListener("click", function () {
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
+  /* ---------- 在一起天数（可选配置 daysSince） ---------- */
+  function initDaysChip() {
+    const chip = $("#daysChip");
+    if (!chip) return;
+    const raw = String(cfg.daysSince || "").trim();
+    if (!raw) return;
+    const start = new Date(raw + "T00:00:00");
+    if (isNaN(start.getTime())) return;
+    const days = Math.floor((Date.now() - start.getTime()) / 86400000);
+    if (days < 0) return;
+    const label = String(cfg.daysLabel || "从相遇那天起");
+    chip.appendChild(document.createTextNode(label + "，已经"));
+    const b = document.createElement("b");
+    b.textContent = " " + (days + 1) + " ";
+    chip.appendChild(b);
+    chip.appendChild(document.createTextNode("天 ♥"));
+    chip.hidden = false;
+  }
+
   /* ---------- 启动 ---------- */
   fillContent();
   observeScrollEffects();
   initMusic();
+  initDaysChip();
   if (window.LoveEffects) window.LoveEffects.initAmbient();
   window.addEventListener("scroll", updateProgress, { passive: true });
+  window.addEventListener("scroll", function () {
+    if (!parallaxRaf && !reduced) parallaxRaf = requestAnimationFrame(applyParallax);
+  }, { passive: true });
   window.addEventListener("resize", function () {
     baseMaybeRect = null;
     maybeButton.style.transform = "none";
+    applyParallax();
   });
   updateProgress();
 }());

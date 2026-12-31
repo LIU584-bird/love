@@ -393,5 +393,10 @@
     }
   }, { passive: true });
 
-  window.LoveEffects = { initAmbient, startCelebration, stopCelebration, burstAt };
+  function fireworkAt(x, y) {
+    if (!celeb || !celebRunning || reduced) return;
+    spawnFirework(celeb, x, y);
+  }
+
+  window.LoveEffects = { initAmbient, startCelebration, stopCelebration, burstAt, fireworkAt };
 }());

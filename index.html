@@ -6,6 +6,9 @@
   <meta name="theme-color" content="#fff6f8">
   <meta name="format-detection" content="telephone=no">
   <meta name="description" content="表白小链接 · 一封只写给你的信，愿往后的日子都有星光与你。">
+  <meta property="og:title" content="表白小链接 ♥ 一封只写给你的信">
+  <meta property="og:description" content="一封只写给你的信，愿往后的日子都有星光与你。">
+  <meta property="og:type" content="website">
   <title>表白小链接 ♥ 一封只写给你的信</title>
   <link rel="stylesheet" href="love.css">
 </head>
@@ -82,6 +85,7 @@
         <div class="ornament-line" aria-hidden="true"><i></i><span>✧</span><i></i></div>
         <p class="chapter-text" data-text="together"></p>
         <div class="wishes" id="wishes" aria-label="想和你一起做的小事"></div>
+        <p class="days-chip" id="daysChip" hidden></p>
         <div class="memory-slot" data-photo="2"></div>
         <p class="chapter-quote" data-quote="together"></p>
       </div>
@@ -137,10 +141,18 @@
         <button class="btn-again" id="celebrationReplay" type="button">再看一次烟花 ✦</button>
         <button class="btn-back" id="celebrationClose" type="button">继续看这封信</button>
       </div>
+      <p class="celebration-hint">轻触卡片外的夜空，为这一刻再放一朵烟花</p>
     </div>
   </div>
 
   <audio id="backgroundMusic" loop preload="none"></audio>
+
+  <!-- 照片灯箱：点击照片放大查看 -->
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="lightbox-close" id="lightboxClose" type="button" aria-label="关闭大图">×</button>
+    <img id="lightboxImg" alt="">
+  </div>
+
   <script src="love-config.js"></script>
   <script src="effects.js"></script>
   <script src="love.js"></script>
