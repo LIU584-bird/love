@@ -113,6 +113,95 @@ button:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 3px;
 .music-button.playing { animation: softGlow 3.2s ease-in-out infinite; }
 .music-button.muted { opacity: .72; }
 
+/* ---------- 开场拆信封 ---------- */
+.intro {
+  position: fixed; inset: 0; z-index: 70;
+  display: flex; align-items: center; justify-content: center;
+  background:
+    radial-gradient(ellipse 74% 56% at 50% 40%, rgba(255, 255, 255, .95), rgba(255, 255, 255, 0) 72%),
+    radial-gradient(circle at 84% 16%, rgba(216, 191, 247, .5), transparent 44%),
+    radial-gradient(circle at 12% 84%, rgba(249, 198, 217, .58), transparent 46%),
+    linear-gradient(160deg, #fffaf6 0%, #fcebf0 46%, #ebdcf8 100%);
+  animation: fadeIn .5s ease both;
+  transition: opacity .72s ease, transform .72s ease;
+}
+.intro[hidden] { display: none; }
+.intro.leave { opacity: 0; transform: scale(1.045); pointer-events: none; }
+.intro-inner { display: flex; flex-direction: column; align-items: center; gap: 36px; }
+.envelope-scene { perspective: 1100px; }
+.envelope {
+  position: relative;
+  width: min(74vw, 320px);
+  aspect-ratio: 3 / 2;
+  filter: drop-shadow(0 28px 52px rgba(112, 66, 108, .24));
+}
+.envelope-letter {
+  position: absolute; left: 7%; right: 7%; top: 6%; bottom: 6%; z-index: 1;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding-top: 13%;
+  background: linear-gradient(150deg, #fffefb, #fff5ef);
+  border: 1px solid rgba(188, 147, 100, .32);
+  border-radius: 4px;
+  box-shadow: 0 4px 14px rgba(112, 66, 108, .1);
+  transition: transform .9s cubic-bezier(.2, .8, .25, 1) .5s;
+}
+.envelope-letter::before {
+  content: ""; position: absolute; top: 9px; left: 12%; right: 12%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-soft), transparent);
+}
+.envelope-letter span {
+  font: 500 13px/1.6 var(--serif);
+  letter-spacing: .3em;
+  color: #a9828f;
+}
+.intro.open .envelope-letter { transform: translateY(-64%); }
+.envelope-body {
+  position: absolute; inset: 0; z-index: 2;
+  border-radius: 8px;
+  background: linear-gradient(150deg, #fffdf8, #f6e8da);
+  border: 1px solid rgba(188, 147, 100, .45);
+}
+.envelope-body::before {
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(30deg, transparent 46%, rgba(188, 147, 100, .35) 48.6% 51.4%, transparent 54%) left bottom / 50.5% 101% no-repeat,
+    linear-gradient(150deg, transparent 46%, rgba(188, 147, 100, .35) 48.6% 51.4%, transparent 54%) right bottom / 50.5% 101% no-repeat;
+}
+.envelope-flap {
+  position: absolute; left: 0; right: 0; top: 0; height: 56%; z-index: 4;
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  transition: transform .95s cubic-bezier(.55, .06, .28, 1);
+  background: linear-gradient(180deg, #fcf2e6, #f2e0cd);
+  border-radius: 8px 8px 0 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+.intro.open .envelope-flap { transform: rotateX(-178deg); z-index: 0; }
+.envelope-seal {
+  position: absolute; left: 50%; top: 54%; z-index: 5;
+  transform: translate(-50%, -50%);
+  width: 48px; height: 48px;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  color: #fff8fa;
+  font-size: 19px;
+  background: radial-gradient(circle at 35% 30%, #e98aa9, #c4557e 70%, #a53f67);
+  border: 2px solid rgba(255, 255, 255, .72);
+  outline: 1px solid rgba(188, 147, 100, .55);
+  outline-offset: 3px;
+  box-shadow: 0 12px 30px rgba(176, 71, 110, .3);
+  transition: opacity .45s ease, transform .45s ease;
+}
+.intro.open .envelope-seal { opacity: 0; transform: translate(-50%, -50%) scale(.55); }
+.intro-hint {
+  margin: 0;
+  font: 12px/1.6 var(--sans);
+  letter-spacing: .3em;
+  color: #9b7791;
+  animation: hintBreathe 2.6s ease-in-out infinite;
+}
+@keyframes hintBreathe { 50% { opacity: .45; } }
+
 /* ---------- 通用场景 ---------- */
 .scene {
   position: relative;
@@ -800,6 +889,10 @@ button:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 3px;
 /* ---------- 横屏 / 小屏适配 ---------- */
 @media (max-height: 520px) {
   .scene { min-height: 100svh; padding-top: 70px; padding-bottom: 38px; }
+  .envelope { width: min(52vh, 240px); }
+  .intro-inner { gap: 18px; }
+  .intro-hint { font-size: 11px; }
+  .envelope-seal { width: 36px; height: 36px; font-size: 15px; }
   .hero-crest { width: 28px; height: 28px; margin-bottom: 8px; font-size: 10px; }
   .hero-frame { inset: 8px; }
   .hero-title { font-size: clamp(25px, 5vw, 38px); margin-top: 8px; }

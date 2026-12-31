@@ -37,6 +37,28 @@
     setTimeout(function () { typewrite(el, text, speed); }, delay);
   }
 
+  /* ---------- 首屏逐字浮现（由开场拆信动画结束后触发） ---------- */
+  let heroStarted = false;
+  function startHeroReveal(delay) {
+    if (heroStarted) return;
+    heroStarted = true;
+    const wait = Math.max(0, delay || 0);
+    setTimeout(function () {
+      typewrite($("#mainTitle"), cfg.mainTitle, 60);
+      typewriteLater($("#heroSubtitle"), cfg.heroSubtitle, 38, 760);
+      setTimeout(function () { $("#mainTitle").nextElementSibling.classList.add("done"); }, 760 + Array.from(String(cfg.mainTitle || "")).length * 60);
+
+      const quotes = Array.isArray(cfg.heartQuotes) ? cfg.heartQuotes : [];
+      const quoteBox = $("#heartQuotes");
+      quotes.forEach(function (line, i) {
+        const row = document.createElement("p");
+        row.className = "heart-quote";
+        quoteBox.appendChild(row);
+        typewriteLater(row, line, 44, 1250 + i * 780);
+      });
+    }, wait);
+  }
+
   /* ---------- 内容填充 ---------- */
   function fillContent() {
     document.title = "表白小链接 ♥ 送给" + cfg.recipient + "的一封信";
@@ -50,20 +72,6 @@
     $("#dearLine").textContent = /^亲爱的/.test(String(cfg.recipient || ""))
       ? String(cfg.recipient || "") + "："
       : "亲爱的 " + String(cfg.recipient || "") + "：";
-
-    // 首屏：打开页面即自动逐字浮现
-    typewrite($("#mainTitle"), cfg.mainTitle, 60);
-    typewriteLater($("#heroSubtitle"), cfg.heroSubtitle, 38, 760);
-    setTimeout(function () { $("#mainTitle").nextElementSibling.classList.add("done"); }, 760 + Array.from(String(cfg.mainTitle || "")).length * 60);
-
-    const quotes = Array.isArray(cfg.heartQuotes) ? cfg.heartQuotes : [];
-    const quoteBox = $("#heartQuotes");
-    quotes.forEach(function (line, i) {
-      const row = document.createElement("p");
-      row.className = "heart-quote";
-      quoteBox.appendChild(row);
-      typewriteLater(row, line, 44, 1250 + i * 780);
-    });
 
     // 四个章节
     ["meet", "flutter", "together", "confess"].forEach(function (key) {
@@ -162,6 +170,11 @@
       if (el.dataset.fullText) {
         const speed = el.classList.contains("chapter-title") ? 42 : 20;
         typewrite(el, el.dataset.fullText, speed);
+      }
+      // 章节标题浮现时，在标题处绽放一次星光
+      if (el.classList.contains("chapter-title") && window.LoveEffects) {
+        const r = el.getBoundingClientRect();
+        window.LoveEffects.burstAt(r.left + r.width / 2, r.top + r.height / 2, 12);
       }
       revealObserver.unobserve(el);
     });
@@ -394,11 +407,54 @@
     chip.hidden = false;
   }
 
+  /* ---------- 开场拆信封动画 ---------- */
+  const introOverlay = $("#introOverlay");
+
+  function initIntro() {
+    if (!introOverlay) { startHeroReveal(0); return; }
+    if (reduced) {
+      try { sessionStorage.setItem("loveIntroSeen", "1"); } catch (e) {}
+      introOverlay.hidden = true;
+      startHeroReveal(0);
+      return;
+    }
+    // 同一标签页刷新/回看时不重复播放
+    let seen = false;
+    try { seen = sessionStorage.getItem("loveIntroSeen") === "1"; } catch (e) {}
+    if (seen) { introOverlay.hidden = true; startHeroReveal(0); return; }
+
+    introOverlay.hidden = false;
+    document.body.style.overflow = "hidden";
+    let opened = false;
+    let finished = false;
+
+    function finish() {
+      if (finished) return;
+      finished = true;
+      introOverlay.classList.add("leave");
+      document.body.style.overflow = "";
+      startHeroReveal(260);
+      setTimeout(function () { introOverlay.hidden = true; }, 760);
+    }
+
+    function open() {
+      if (opened) return;
+      opened = true;
+      try { sessionStorage.setItem("loveIntroSeen", "1"); } catch (e) {}
+      introOverlay.classList.add("open");
+      setTimeout(finish, 1550);
+    }
+
+    introOverlay.addEventListener("click", open);
+    setTimeout(open, 1500); // 即使不点，也会自动拆开
+  }
+
   /* ---------- 启动 ---------- */
   fillContent();
   observeScrollEffects();
   initMusic();
   initDaysChip();
+  initIntro();
   if (window.LoveEffects) window.LoveEffects.initAmbient();
   window.addEventListener("scroll", updateProgress, { passive: true });
   window.addEventListener("scroll", function () {
