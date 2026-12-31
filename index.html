@@ -2,59 +2,147 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-  <meta name="theme-color" content="#fff5f7">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fff6f8">
   <meta name="format-detection" content="telephone=no">
-  <title>送你一封信</title>
+  <meta name="description" content="表白小链接 · 一封只写给你的信，愿往后的日子都有星光与你。">
+  <title>表白小链接 ♥ 一封只写给你的信</title>
   <link rel="stylesheet" href="love.css">
 </head>
 <body>
-  <main id="app">
-    <section class="cover" id="cover" aria-label="打开礼物">
-      <div class="cover-glow"></div>
-      <div class="envelope" aria-hidden="true"><span class="envelope-heart">♥</span></div>
-      <p class="eyebrow">A LETTER FOR YOU</p>
-      <h1 id="coverTitle">有一封信，想亲手交给你</h1>
-      <p class="cover-copy" id="coverHint">请戴上耳机，慢慢打开</p>
-      <button class="open-button" id="openButton" type="button">点击开启</button>
-      <p class="sound-tip">♫ 点击后将尝试播放背景音乐</p>
+  <!-- 柔光与星尘背景（纯 CSS + Canvas，零外部图片） -->
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+    <span class="orb orb-4"></span>
+  </div>
+  <canvas id="ambientCanvas" aria-hidden="true"></canvas>
+
+  <!-- 阅读进度与音乐开关 -->
+  <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+  <div class="topbar">
+    <div class="topbar-brand"><i aria-hidden="true">♥</i> 表白小链接</div>
+    <div class="music-wrap">
+      <span class="music-hint" id="musicHint">轻触开启音乐 ♫</span>
+      <button class="music-button" id="musicButton" type="button" aria-label="播放或暂停背景音乐">♫</button>
+    </div>
+  </div>
+
+  <main id="story">
+    <!-- 首屏：星夜情书邀请函 -->
+    <section class="scene hero" id="hero">
+      <div class="hero-frame" aria-hidden="true"></div>
+      <div class="hero-moon" aria-hidden="true"></div>
+      <div class="hero-content">
+        <div class="hero-crest" aria-hidden="true"><span>✦</span></div>
+        <p class="eyebrow">A LETTER FOR <span data-recipient></span></p>
+        <h1 class="hero-title"><span id="mainTitle" class="type-target"></span><span class="caret" aria-hidden="true"></span></h1>
+        <div class="gold-divider" aria-hidden="true"><i></i><span>✦</span><i></i></div>
+        <p class="hero-subtitle" id="heroSubtitle"></p>
+        <div class="heart-quotes" id="heartQuotes"></div>
+        <div class="hero-seal" aria-hidden="true"><span>♥</span></div>
+      </div>
+      <div class="scroll-cue" id="scrollCue"><span>向下滑动，慢慢看</span><i class="cue-line" aria-hidden="true"></i></div>
     </section>
 
-    <section class="story" id="story" aria-hidden="true">
-      <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
-      <button class="music-button" id="musicButton" type="button" aria-label="播放或暂停音乐">♫</button>
-      <section class="hero scene">
-        <div class="floating-hearts" aria-hidden="true"></div>
-        <p class="eyebrow light">TO <span data-recipient></span></p>
-        <h2 id="heroTitle"></h2>
-        <p class="hero-copy" id="heroSubtitle"></p>
-        <span class="scroll-tip">向上滑动 · 慢慢看</span>
-      </section>
-      <section class="letter scene reveal">
-        <p class="section-label">想对你说</p>
-        <div class="letter-card">
-          <p class="dear">亲爱的 <span data-recipient></span>：</p>
-          <div id="letterContent"></div>
+    <!-- 01 相遇 -->
+    <section class="scene chapter chapter-meet" id="chapterMeet">
+      <span class="chapter-num" aria-hidden="true">01</span>
+      <div class="chapter-inner">
+        <p class="chapter-label" data-label="meet"></p>
+        <h2 class="chapter-title" data-title="meet"></h2>
+        <div class="ornament-line" aria-hidden="true"><i></i><span>✧</span><i></i></div>
+        <p class="chapter-text" data-text="meet"></p>
+        <div class="memory-slot" data-photo="0"></div>
+        <p class="chapter-quote" data-quote="meet"></p>
+      </div>
+    </section>
+
+    <!-- 02 心动 -->
+    <section class="scene chapter chapter-flutter" id="chapterFlutter">
+      <span class="chapter-num" aria-hidden="true">02</span>
+      <div class="chapter-inner glass-panel">
+        <div class="constellation" aria-hidden="true">✦ &nbsp; ♡ &nbsp; ✧</div>
+        <p class="chapter-label" data-label="flutter"></p>
+        <h2 class="chapter-title" data-title="flutter"></h2>
+        <div class="ornament-line" aria-hidden="true"><i></i><span>♥</span><i></i></div>
+        <p class="chapter-text" data-text="flutter"></p>
+        <div class="memory-slot" data-photo="1"></div>
+        <p class="chapter-quote" data-quote="flutter"></p>
+      </div>
+    </section>
+
+    <!-- 03 陪伴 -->
+    <section class="scene chapter chapter-together" id="chapterTogether">
+      <span class="chapter-num" aria-hidden="true">03</span>
+      <div class="chapter-inner">
+        <p class="chapter-label" data-label="together"></p>
+        <h2 class="chapter-title" data-title="together"></h2>
+        <div class="ornament-line" aria-hidden="true"><i></i><span>✧</span><i></i></div>
+        <p class="chapter-text" data-text="together"></p>
+        <div class="wishes" id="wishes" aria-label="想和你一起做的小事"></div>
+        <div class="memory-slot" data-photo="2"></div>
+        <p class="chapter-quote" data-quote="together"></p>
+      </div>
+    </section>
+
+    <!-- 04 告白 -->
+    <section class="scene confession" id="confession">
+      <div class="confession-inner">
+        <div class="confession-crest" aria-hidden="true"><span>♥</span></div>
+        <p class="chapter-label" data-label="confess"></p>
+        <h2 class="chapter-title" data-title="confess"></h2>
+        <div class="ornament-line light" aria-hidden="true"><i></i><span>✦</span><i></i></div>
+        <p class="chapter-text" data-text="confess"></p>
+
+        <div class="letter-card reveal">
+          <div class="letter-corner letter-corner-tl" aria-hidden="true"></div>
+          <div class="letter-corner letter-corner-br" aria-hidden="true"></div>
+          <p class="dear" id="dearLine"></p>
+          <div class="letter-rule" aria-hidden="true"></div>
+          <div id="confessionBody"></div>
           <p class="signature">爱你的<br><strong data-sender></strong></p>
         </div>
-      </section>
-      <section class="memories scene">
-        <p class="section-label reveal">我们的片刻</p>
-        <h2 class="section-title reveal">每一张照片，都藏着一句喜欢</h2>
-        <div class="photo-list" id="photoList"></div>
-      </section>
-      <section class="promise scene reveal">
-        <span class="promise-heart" aria-hidden="true">♥</span>
-        <p class="section-label">最后一句</p>
-        <h2 id="finalTitle"></h2>
-        <p id="finalMessage"></p>
-        <p class="forever"><span data-sender></span> · <span id="today"></span></p>
-        <button class="replay-button" id="replayButton" type="button">再看一次</button>
-      </section>
+
+        <p class="ending-line reveal" id="endingText"></p>
+
+        <div class="question-card reveal" id="questionCard">
+          <div class="question-ornament" aria-hidden="true">✦</div>
+          <p class="question">愿意和我一起，把以后写成「我们」吗？</p>
+          <div class="buttons">
+            <button class="btn-yes" id="yesButton" type="button"><span aria-hidden="true">♥</span> 我愿意</button>
+            <button class="btn-maybe" id="maybeButton" type="button">再想想</button>
+          </div>
+          <p class="playful-tip" id="playfulTip" aria-live="polite"></p>
+        </div>
+
+        <p class="forever"><span data-sender></span> <i>·</i> <span id="today"></span></p>
+        <button class="replay-button" id="replayButton" type="button">从头再看一遍</button>
+      </div>
     </section>
   </main>
-  <audio id="backgroundMusic" loop preload="auto"></audio>
+
+  <!-- 「我愿意」后的庆祝层：爱心雨 + 烟花 + 星光爆发 -->
+  <div class="celebration" id="celebration" hidden>
+    <canvas id="celebrateCanvas" aria-hidden="true"></canvas>
+    <div class="celebration-card">
+      <div class="celebration-border" aria-hidden="true"></div>
+      <div class="celebration-heart" aria-hidden="true">♥</div>
+      <p class="eyebrow celebration-eyebrow">此刻 · 心动成真</p>
+      <div class="gold-divider" aria-hidden="true"><i></i><span>✦</span><i></i></div>
+      <h2 id="finalConfession"></h2>
+      <p class="celebration-sign"><span data-recipient></span> <i>&amp;</i> <span data-sender></span></p>
+      <div class="celebration-actions">
+        <button class="btn-again" id="celebrationReplay" type="button">再看一次烟花 ✦</button>
+        <button class="btn-back" id="celebrationClose" type="button">继续看这封信</button>
+      </div>
+    </div>
+  </div>
+
+  <audio id="backgroundMusic" loop preload="none"></audio>
   <script src="love-config.js"></script>
+  <script src="effects.js"></script>
   <script src="love.js"></script>
 </body>
 </html>
