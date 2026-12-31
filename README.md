@@ -91,7 +91,20 @@ szy-love/
 └── README.md       本使用说明
 ```
 
-## 六、常见问题
+## 六、GitHub 仓库与 Pages
+
+本目录已同步覆盖到原 GitHub 仓库：**https://github.com/LIU584-bird/szy**（提交 `main` 分支即更新）。该仓库已开启 GitHub Pages，因此还可直接通过以下公开链接访问：
+
+**https://liu584-bird.github.io/szy/**
+
+推送后 Pages 通常需要 1～2 分钟重建；若仍是旧页面，稍后强制刷新即可。修改内容有两种方式：
+
+- **本地改完推送**：编辑本目录文件后，执行 `git add . && git commit -m "更新表白内容" && git push origin main`。
+- **直接在 GitHub 网页改**：打开仓库中的 `love-config.js`，点右上角铅笔图标编辑并 Commit，等 Pages 重建完成。
+
+> 仓库中保留了原项目的 `show.html`、`result.html`、`sakura.js`、`cursor-effect.js` 作为备份，新版首页由 `index.html` 提供，不使用这些旧文件。
+
+## 七、常见问题
 
 - **音乐没有立刻响？** 手机浏览器禁止页面自动播放声音，轻触屏幕任意位置后即会开始，也可点右上角音符按钮。
 - **照片不显示？** 检查 `src` 路径和文件名大小写；本地图片需放在 `photos/` 文件夹并随目录一起重新发布；网络图片需是能直接打开的 `https://` 图片直链。
